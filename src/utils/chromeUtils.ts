@@ -63,3 +63,93 @@ export function isYouTubeWatchTab(tab: Partial<chrome.tabs.Tab> | { url?: string
     return false;
   }
 }
+
+/**
+ * Merge all tabs from all other windows into the current/focused window.
+ * Sends a message to the background service worker's runMergeWindows(),
+ * falling back to direct Chrome API execution if needed.
+ */
+export async function mergeAllWindows(): Promise<void> {
+  if (typeof chrome === 'undefined') return;
+
+  try {
+    const res = await chrome.runtime?.sendMessage?.({ type: 'mergeWindows' }).catch(() => null);
+    if (res?.ok) return;
+  } catch {
+    // Fallback to direct chrome API call
+  }
+
+  try {
+    if (!chrome.windows || !chrome.tabs) return;
+    const targetWindow = await chrome.windows.getLastFocused({ populate: false });
+    const targetWindowId = targetWindow?.id;
+    if (typeof targetWindowId !== 'number') return;
+
+    const allTabs = await chrome.tabs.query({});
+    const tabsToMove = allTabs
+      .filter((t) => t.windowId !== targetWindowId && typeof t.id === 'number')
+      .sort((a, b) => a.index - b.index);
+
+    if (tabsToMove.length === 0) return;
+
+    const tabIds = tabsToMove.map((t) => t.id as number);
+    await chrome.tabs.move(tabIds, { windowId: targetWindowId, index: -1 });
+    await chrome.windows.update(targetWindowId, { focused: true });
+  } catch (err) {
+    console.error('[Tabbit] mergeAllWindows failed:', err);
+  }
+}
+
+/**
+ * Smush duplicate tabs across all windows, closing extras and focusing the original.
+ * Sends a message to the background service worker's runSmushDuplicates(),
+ * falling back to direct Chrome API execution if needed.
+ */
+export async function smushDuplicates(): Promise<number> {
+  if (typeof chrome === 'undefined') return 0;
+
+  try {
+    const res = await chrome.runtime?.sendMessage?.({ type: 'smushDuplicates' }).catch(() => null);
+    if (res?.ok) return res.count ?? 0;
+  } catch {
+    // Fallback to direct chrome API call
+  }
+
+  try {
+    if (!chrome.tabs) return 0;
+    const allTabs = await chrome.tabs.query({});
+    const map = new Map<string, chrome.tabs.Tab[]>();
+    for (const tab of allTabs) {
+      const rawUrl = tab.url || tab.pendingUrl || '';
+      if (!rawUrl || rawUrl.startsWith('chrome://')) continue;
+      if (tab.pinned) continue;
+      try {
+        const u = new URL(rawUrl);
+        const realUrlParam = u.searchParams.get('url');
+        const base = realUrlParam ? new URL(decodeURIComponent(realUrlParam)) : u;
+        const key = base.origin + base.pathname;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key)!.push(tab);
+      } catch {
+        // ignore invalid URL
+      }
+    }
+
+    const toClose: number[] = [];
+    for (const tabs of map.values()) {
+      for (let i = 1; i < tabs.length; i++) {
+        if (typeof tabs[i].id === 'number') {
+          toClose.push(tabs[i].id as number);
+        }
+      }
+    }
+
+    if (toClose.length > 0) {
+      await chrome.tabs.remove(toClose);
+    }
+    return toClose.length;
+  } catch (err) {
+    console.error('[Tabbit] smushDuplicates fallback failed:', err);
+    return 0;
+  }
+}

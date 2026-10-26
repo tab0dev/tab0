@@ -15,6 +15,8 @@ export type TriageReducerAction =
   | { type: 'TAB_GONE'; payload: TabId }
   | { type: 'TAB_CREATED'; payload: chrome.tabs.Tab }
   | { type: 'TAB_UPDATED'; payload: Partial<chrome.tabs.Tab> & { id: TabId } }
+  | { type: 'TAB_ATTACHED'; payload: { tabId: TabId; windowId: WindowId } }
+  | { type: 'ALL_TABS_MERGED'; payload: { windowId: WindowId } }
   | { type: 'OPEN_PICKER'; payload: PickerType }
   | { type: 'ADD_BOOKMARK_FOLDER'; payload: { id: string; title: string; parentId: string } }
   | { type: 'ADD_TAB_GROUP'; payload: ChromeTabGroup }

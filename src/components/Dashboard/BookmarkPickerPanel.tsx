@@ -54,10 +54,10 @@ export default function BookmarkPickerPanel({
   onDeactivate,
   onBookmarkCleaner,
 }: BookmarkPickerPanelProps) {
-  const { state, dispatch } = useTriage();
+  const { state, dispatch, activeTab } = useTriage();
   const { bookmark: bookmarkAction, bookmarkBatch } = useTriageActions();
   const { batchTarget, setBatchTarget } = usePicker();
-  const currentTab = state.tabs[state.currentIndex];
+  const currentTab = activeTab;
 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());

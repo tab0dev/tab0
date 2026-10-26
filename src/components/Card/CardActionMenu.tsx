@@ -11,13 +11,16 @@ import {
   YoutubeLogo,
   NetworkSlash,
   Broom,
+  SubtractSquare,
 } from '@phosphor-icons/react';
 
-import { useAutoCloserStatus } from '../../hooks/useAutoCloser';
-import { useHasYouTubeTabs } from '../../store/TriageProvider';
-import { useAutoGrouperStatus } from '../../hooks/useAutoGrouper';
-import { useAutoSmusherStatus } from '../../hooks/useAutoSmusher';
-import { useAutoSorterStatus } from '../../hooks/useAutoSorter';
+import { useAutoWorkerStatus } from '../../hooks/useAutoWorkerStatus';
+import { useHasYouTubeTabs, useTriage } from '../../store/TriageProvider';
+import { useHasMultipleWindows } from '../../hooks/useHasMultipleWindows';
+import { useHasDuplicateTabs } from '../../hooks/useAutoSmusher';
+import { useMonitor } from '../../hooks/useMonitor';
+import { mergeAllWindows, smushDuplicates } from '../../utils/chromeUtils';
+import { MERGE_QUIPS, SMUSHER_QUIPS, pickQuip } from '../../constants/quips';
 
 export interface CardActionMenuProps {
   onNavigate: (view: string) => void;
@@ -25,16 +28,51 @@ export interface CardActionMenuProps {
 }
 
 export default function CardActionMenu({ onNavigate, onCloseMenu }: CardActionMenuProps) {
-  const isAutoCloseEnabled = useAutoCloserStatus();
+  const { dispatch } = useTriage();
+  const { postStatus } = useMonitor();
+  const { isAutoCloseEnabled, isAutoGrouperEnabled, isAutoSmusherEnabled, isAutoSorterEnabled } =
+    useAutoWorkerStatus();
   const hasYouTubeTabs = useHasYouTubeTabs();
-  const isAutoGrouperEnabled = useAutoGrouperStatus();
-  const isAutoSmusherEnabled = useAutoSmusherStatus();
-  const isAutoSorterEnabled = useAutoSorterStatus();
+  const hasMultipleWindows = useHasMultipleWindows();
+  const { hasDuplicateTabs } = useHasDuplicateTabs();
 
   const handleItemClick = (e: React.MouseEvent, view: string) => {
     e.stopPropagation();
     onCloseMenu();
     onNavigate(view);
+  };
+
+  const handleMergeWindows = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onCloseMenu();
+    await mergeAllWindows();
+    try {
+      if (typeof chrome !== 'undefined' && chrome.windows) {
+        const currentWindow = await chrome.windows.getCurrent();
+        if (currentWindow?.id) {
+          dispatch({
+            type: 'ALL_TABS_MERGED',
+            payload: { windowId: currentWindow.id as import('../../types').WindowId },
+          });
+        }
+      }
+    } catch {
+      // Fallback handled gracefully
+    }
+    postStatus(`MERGED TABS INTO ONE WINDOW\n${pickQuip(MERGE_QUIPS.merge)}`, {
+      level: 'success',
+      ttlMs: 2500,
+    });
+  };
+
+  const handleSmushDuplicates = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onCloseMenu();
+    await smushDuplicates();
+    postStatus(`SMUSHED DUPLICATES\n${pickQuip(SMUSHER_QUIPS.smush)}`, {
+      level: 'success',
+      ttlMs: 2500,
+    });
   };
 
   const powerTools = [
@@ -99,6 +137,29 @@ export default function CardActionMenu({ onNavigate, onCloseMenu }: CardActionMe
       : []),
   ];
 
+  const oneClickTools = [
+    ...(hasDuplicateTabs
+      ? [
+          {
+            icon: NetworkSlash,
+            label: 'Smush duplicates',
+            className: `${styles.menuItem} ${styles.menuItemSmush}`,
+            onClick: handleSmushDuplicates,
+          },
+        ]
+      : []),
+    ...(hasMultipleWindows
+      ? [
+          {
+            icon: SubtractSquare,
+            label: 'Merge windows',
+            className: `${styles.menuItem} ${styles.menuItemMerge}`,
+            onClick: handleMergeWindows,
+          },
+        ]
+      : []),
+  ];
+
   const settings = [
     {
       icon: Gear,
@@ -108,11 +169,12 @@ export default function CardActionMenu({ onNavigate, onCloseMenu }: CardActionMe
     },
   ];
 
-  return (
-    <>
-      <ActionMenu sections={[{ items: powerTools }, { items: simpleMachines }]} />
-      <div className={styles.menuDivider} />
-      <ActionMenu items={settings} />
-    </>
-  );
+  const sections = [
+    { items: powerTools },
+    { items: simpleMachines },
+    ...(oneClickTools.length > 0 ? [{ items: oneClickTools }] : []),
+    { items: settings },
+  ];
+
+  return <ActionMenu sections={sections} />;
 }

@@ -11,17 +11,21 @@ import { usePicker } from '../store/PickerProvider';
 //  2. arrow keys → move selection. enter → confirm. escape → cancel.
 //  pressing the same hotkey again while active also deactivates.
 export function useKeyboard(): void {
-  const { state } = useTriage();
+  const { state, activeTab } = useTriage();
   const { hotkeys } = useHotkeys();
   const actions = useTriageActions();
   const picker = usePicker();
 
   // always-current snapshots for closure access
   const stateRef = useRef(state);
+  const activeTabRef = useRef(activeTab);
   const hotkeysRef = useRef(hotkeys);
   const pickerRef = useRef(picker);
   useEffect(() => {
     stateRef.current = state;
+  });
+  useEffect(() => {
+    activeTabRef.current = activeTab;
   });
   useEffect(() => {
     hotkeysRef.current = hotkeys;
@@ -38,7 +42,7 @@ export function useKeyboard(): void {
       const s = stateRef.current;
       const hk = hotkeysRef.current;
       const pk = pickerRef.current;
-      const currentTab = s.tabs[s.currentIndex];
+      const currentTab = activeTabRef.current;
       const key = e.key.toUpperCase();
       const rawKey = e.key;
       const activePicker = pk.activePicker;

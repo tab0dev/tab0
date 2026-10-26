@@ -5,11 +5,10 @@ import { useTriage } from '../../store/TriageProvider';
 import { useProgress } from '../../hooks/useProgress';
 import { useTimer } from '../../store/TimerProvider';
 import { extractDomain } from '../../utils/formatters';
-import { useTabProcessing } from '../../store/TabProcessingProvider';
 
 // Modular Components
 import CardFooter from './CardFooter';
-import CardViewSwitcher from './CardViewSwitcher';
+import TabCard from './TabCard';
 import CardActionPortal from './CardActionPortal';
 
 // Custom Hooks
@@ -49,13 +48,7 @@ export interface CardProps {
 export default function Card({ tab, isTop, index, actions, activeView, onNavigate }: CardProps) {
   const { state } = useTriage();
   const { elapsed } = useTimer();
-  const { excludeSuspendedTabs, excludeGroupedTabs } = useTabProcessing();
-  const tabFilterFn = (tab: TriageTab) => {
-    if (excludeSuspendedTabs && tab.isSuspended) return false;
-    if (excludeGroupedTabs && tab.groupId !== -1) return false;
-    return true;
-  };
-  const { progressPercent, totalTabs, processedTabs } = useProgress(tabFilterFn);
+  const { progressPercent, totalTabs, processedTabs } = useProgress();
 
   const { x, rotate, bgColor, keepOpacity, closeOpacity, stampScale, handleDragEnd } =
     useCardAnimation(tab, isTop, actions);
@@ -94,21 +87,24 @@ export default function Card({ tab, isTop, index, actions, activeView, onNavigat
       }}
       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
     >
-      <CardViewSwitcher
-        activeView={activeView}
-        isReordering={state.isReordering}
-        tab={tab}
-        isTop={isTop}
-        bgColor={bgColor}
-        domain={domain}
-        tabGroup={tabGroup || null}
-        groupColor={groupColor || null}
-        handleNavigate={onNavigate}
-        handleCardClick={handleCardClick}
-        keepOpacity={keepOpacity}
-        closeOpacity={closeOpacity}
-        stampScale={stampScale}
-      />
+      {state.isReordering ? (
+        <div className={styles.preview}>
+          <div className={styles.previewLoading}>Reordering tabs…</div>
+        </div>
+      ) : (
+        <TabCard
+          tab={tab}
+          isTop={isTop}
+          bgColor={bgColor}
+          domain={domain}
+          tabGroup={tabGroup || null}
+          groupColor={groupColor || null}
+          handleCardClick={handleCardClick}
+          keepOpacity={keepOpacity}
+          closeOpacity={closeOpacity}
+          stampScale={stampScale}
+        />
+      )}
 
       <CardFooter
         progressPercent={progressPercent}

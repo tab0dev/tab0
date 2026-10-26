@@ -13,7 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import styles from './ListView.module.css';
 import { TriageTab } from '../../../types';
-import { useTriage } from '../../../store/TriageProvider';
+import { useTriage, useOpenTabs } from '../../../store/TriageProvider';
 import { useTriageActions } from '../../../hooks/useTriageActions';
 import { usePicker } from '../../../store/PickerProvider';
 import { extractDomain } from '../../../utils/formatters';
@@ -72,11 +72,8 @@ function ListViewInner({ onClose }: { onClose: () => void }) {
   // ── Grouping ─────────────────────────────────────────────────────────────
   const [groupBy, setGroupBy] = useState<string>('none');
 
-  // ── Derived: eligible tabs (unprocessed, not gone) ───────────────────────
-  const eligibleTabs = useMemo(
-    () => state.tabs.filter((t) => !t.processed && !t.gone),
-    [state.tabs],
-  );
+  // ── Derived: eligible tabs (open tabs respecting settings) ───────────────
+  const eligibleTabs = useOpenTabs();
 
   // ── Sort ──────────────────────────────────────────────────────────────────
   const sortedTabs = useMemo(

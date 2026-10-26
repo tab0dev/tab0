@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import styles from './Dashboard.module.css';
-import { useUpcomingTabs } from '../../store/TriageProvider';
 import { useTriageActions } from '../../hooks/useTriageActions';
 import Card from '../Card/Card';
+import ToolCard from '../Card/ToolCard';
 import BookmarkPickerPanel from './BookmarkPickerPanel';
 import TabGroupPickerPanel from './TabGroupPickerPanel';
 import BottomStatusBar from './BottomStatusBar';
@@ -36,24 +36,17 @@ const CENTER_VIEW_KEYS = new Set([
 ]);
 
 export default function TriageDashboard() {
-  const { state, dispatch } = useTriage();
+  const { state, dispatch, activeTab, upcomingTabs } = useTriage();
   const { reduceMotion } = useTheme();
-  const { excludeSuspendedTabs, excludeGroupedTabs, mode: tabProcessingMode } = useTabProcessing();
+  const { mode: tabProcessingMode } = useTabProcessing();
   const { pause, resume } = useTimer();
   const { activePicker, setActivePicker } = usePicker();
-
-  const tabFilterFn = (tab: import('../../types').TriageTab) => {
-    if (excludeSuspendedTabs && tab.isSuspended) return false;
-    if (excludeGroupedTabs && tab.groupId !== -1) return false;
-    return true;
-  };
-  const upcomingTabs = useUpcomingTabs(2, tabFilterFn);
   const actions = useTriageActions();
   const [isDebuggerWarningDismissed, setIsDebuggerWarningDismissed] = useState<boolean>(
     () => sessionStorage.getItem('debuggerWarningDismissed') === 'true',
   );
 
-  const isComplete = state.mode === Mode.COMPLETE;
+  const isComplete = state.mode === Mode.COMPLETE || !activeTab;
   const {
     state: { isActive: isTutorialActive, isReturningUser },
     actions: { complete: completeTutorial },
@@ -75,6 +68,9 @@ export default function TriageDashboard() {
     } else {
       layoutMode = 'centered';
     }
+  } else if (activeView === 'default' && isComplete) {
+    // EmptyCard is rendered in place of the card stack; use the centered layout.
+    layoutMode = 'centered';
   }
 
   const handleNavigate = (view: string) => {
@@ -124,42 +120,18 @@ export default function TriageDashboard() {
     return () => document.body.removeAttribute('data-active-view');
   }, [activeView]);
 
-  // reset view to 'default' only when a tab is actually processed
+  // reset view to 'default' only when the active tab is actually triaged/changed
   // — but not while the list view is open (it handles batch operations)
-  const prevIndexRef = useRef(state.currentIndex);
+  const prevActiveTabIdRef = useRef<number | null>(activeTab?.id ?? null);
   useEffect(() => {
-    if (state.currentIndex !== prevIndexRef.current) {
-      prevIndexRef.current = state.currentIndex;
+    const currentId = activeTab?.id ?? null;
+    if (currentId !== prevActiveTabIdRef.current) {
+      prevActiveTabIdRef.current = currentId;
       if (activeView !== 'listview') {
         setActiveView('default');
       }
     }
-  }, [state.currentIndex, activeView]);
-
-  // Correction effect: keep currentIndex pointing at a filter-visible tab.
-  // Fires whenever the filter flags change (toggle) OR after the reducer
-  // advances currentIndex (tab action). The early-return makes it idempotent —
-  // when the index is already valid it exits without dispatching, so no loop.
-  useEffect(() => {
-    if (state.mode !== Mode.TRIAGING) return;
-    const current = state.tabs[state.currentIndex];
-    if (!current || tabFilterFn(current)) return; // already on a valid tab
-
-    const all = state.tabs;
-    for (let i = state.currentIndex + 1; i < all.length; i++) {
-      if (!all[i].processed && !all[i].gone && tabFilterFn(all[i])) {
-        dispatch({ type: 'SET_CURRENT_INDEX', payload: i });
-        return;
-      }
-    }
-    for (let i = 0; i < state.currentIndex; i++) {
-      if (!all[i].processed && !all[i].gone && tabFilterFn(all[i])) {
-        dispatch({ type: 'SET_CURRENT_INDEX', payload: i });
-        return;
-      }
-    }
-    dispatch({ type: 'SET_MODE', payload: Mode.COMPLETE });
-  }, [excludeSuspendedTabs, excludeGroupedTabs, state.currentIndex]);
+  }, [activeTab?.id, activeView]);
 
   const handleDismissDebuggerWarning = () => {
     setIsDebuggerWarningDismissed(true);
@@ -184,8 +156,10 @@ export default function TriageDashboard() {
       <div className={styles.main}>
         <div className={styles.cardStack}>
           <AnimatePresence mode="popLayout">
-            {isComplete ? (
-              <EmptyCard />
+            {activeView !== 'default' ? (
+              <ToolCard activeView={activeView} onNavigate={handleNavigate} />
+            ) : isComplete ? (
+              <EmptyCard onNavigate={handleNavigate} onUndo={actions.undo} />
             ) : (
               upcomingTabs.map((tab, index) => (
                 <Card

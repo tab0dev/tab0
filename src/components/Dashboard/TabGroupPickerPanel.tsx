@@ -40,7 +40,7 @@ export default function TabGroupPickerPanel({
   onAutoGroup,
   onAutoGrouper,
 }: TabGroupPickerPanelProps) {
-  const { state, dispatch } = useTriage();
+  const { state, dispatch, activeTab } = useTriage();
   const { group: groupAction, groupBatch } = useTriageActions();
   const { batchTarget, setBatchTarget } = usePicker();
   const [isAdding, setIsAdding] = useState<boolean>(false);
@@ -54,7 +54,7 @@ export default function TabGroupPickerPanel({
 
   const rawItems = state.tabGroups ?? [];
 
-  const currentTab = state.tabs[state.currentIndex];
+  const currentTab = activeTab;
   const currentTabUrl = currentTab?.url;
 
   // Disabled when there are no tabs left to process (mirrors isComplete in TriageDashboard)
@@ -144,7 +144,7 @@ export default function TabGroupPickerPanel({
       if (batchTarget?.tabs?.length) {
         groupBatch(batchTarget.tabs, groupId);
         setBatchTarget(null);
-      } else {
+      } else if (currentTab) {
         groupAction(currentTab, groupId);
       }
     } catch (err) {

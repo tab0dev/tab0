@@ -5,7 +5,7 @@ import Select from '../../Shared/Select';
 import Tooltip from '../../Shared/Tooltip';
 import InfoIconWithTooltip from '../../Shared/InfoIconWithTooltip';
 import Favicon from '../../Shared/Favicon';
-import { useTriage } from '../../../store/TriageProvider';
+import { useOpenTabs } from '../../../store/TriageProvider';
 import { useTriageActions } from '../../../hooks/useTriageActions';
 import { captureTab, getCachedCapture, didCaptureFail } from '../../../utils/capture';
 import { THRESHOLDS } from '../../../utils/autoCloseThresholds';
@@ -113,7 +113,6 @@ function AutoCloseCardInner({ onClose }: { onClose: () => void }) {
   const { registerTarget } = useMagicDot();
   const { showTutorial, sequence } = useTutorialSequence('close-old');
 
-  const { state } = useTriage();
   const { closeBatch } = useTriageActions();
   const { postStatus } = useMonitor();
 
@@ -123,16 +122,15 @@ function AutoCloseCardInner({ onClose }: { onClose: () => void }) {
 
   // only 'close' is supported for batch operations, but theoretically this could bookmark too.
 
+  const openTabs = useOpenTabs();
+
   const eligibleTabs = useMemo(() => {
     const thresholdObj = THRESHOLDS.find((t) => t.value === threshold);
     if (!thresholdObj) return [];
 
     const now = Date.now();
-    return state.tabs.filter(
-      (t) =>
-        !t.processed && !t.gone && !t.pinned && now - (t.lastAccessed || now) >= thresholdObj.ms,
-    );
-  }, [state.tabs, threshold]);
+    return openTabs.filter((t) => !t.pinned && now - (t.lastAccessed || now) >= thresholdObj.ms);
+  }, [openTabs, threshold]);
 
   const includedTabs = useMemo(() => {
     return eligibleTabs.filter((t) => !excludedIds.has(t.id));

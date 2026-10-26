@@ -157,14 +157,14 @@ export function useDuplicateTabs({
   const { state } = useTriage();
 
   const duplicateGroups = useMemo(() => {
-    const primaryTabs = state.tabs?.filter((t) => !t.gone && !t.processed && t.url) ?? [];
+    const primaryTabs = state.tabs?.filter((t) => !t.gone && t.url) ?? [];
     const allTabs: TriageTab[] = [];
 
     for (const pt of primaryTabs) {
       allTabs.push(pt);
       if (pt.duplicates) {
         for (const dup of pt.duplicates) {
-          if (!dup.gone && !dup.processed && dup.url) {
+          if (!dup.gone && dup.url) {
             allTabs.push(dup);
           }
         }
@@ -220,4 +220,27 @@ export async function closeSmushDuplicates(
     await chrome.windows.update(firstOriginal.windowId, { focused: true });
     await chrome.tabs.update(firstOriginal.id, { active: true });
   }
+}
+
+/**
+ * Hook returning whether duplicate tabs exist and their count,
+ * based on live triage tabs and the user's smusher settings.
+ */
+export function useHasDuplicateTabs(): {
+  hasDuplicateTabs: boolean;
+  duplicateTabCount: number;
+  duplicateGroups: [string, TriageTab[]][];
+} {
+  const { settings } = useAutoSmusher();
+  const { duplicateGroups, duplicateTabCount } = useDuplicateTabs({
+    skipPinned: settings.skipPinned,
+    ignoreFragments: settings.ignoreFragments,
+    ignoreQueryStrings: settings.ignoreQueryStrings,
+  });
+
+  return {
+    hasDuplicateTabs: duplicateTabCount > 0,
+    duplicateTabCount,
+    duplicateGroups,
+  };
 }

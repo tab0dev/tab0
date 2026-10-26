@@ -31,6 +31,8 @@ export interface PickerState {
 export interface TriageContextValue {
   state: TriageState;
   dispatch: React.Dispatch<TriageReducerAction>;
+  activeTab: TriageTab | null;
+  upcomingTabs: TriageTab[];
 }
 
 export interface PickerContextValue {

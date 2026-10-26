@@ -1,56 +1,77 @@
-.emptyCard {
+.emptyCardContainer {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--bg-surface);
-  border-radius: 16px;
+  gap: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: fadeIn 200ms ease;
+}
+
+/* ─── 3 Rows Stack ─────────────────────────────────────────────── */
+.cardsRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Matching the panel design of BookmarkPickerPanel / TabGroupPickerPanel */
+.card {
+  background: var(--bg-surface);
   border: 1px solid var(--border);
-  color: var(--text-secondary);
-  text-align: center;
-  padding: 40px;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.emoji {
-  font-size: 64px;
-}
-
-.title {
-  color: var(--text-primary);
-  margin-bottom: 4px;
-  font-size: 24px;
-}
-
-.subtitle {
-  max-width: 240px;
-  line-height: 1.5;
-  margin-bottom: 24px;
-}
-
-.chartContainer {
+.cardHeader {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 32px;
-  background-color: var(--bg-elevated);
-  padding: 24px 32px;
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  margin: 16px 0;
-  width: 100%;
-  max-width: 440px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+}
+
+.cardTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* ─── Row 1: Triage Summary ────────────────────────────────────── */
+.summaryRow {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 18px;
+  gap: 16px;
 }
 
 .pieWrapper {
   position: relative;
-  width: 160px;
-  height: 160px;
+  width: 90px;
+  height: 90px;
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0px 8px 16px rgba(0, 0, 0, 0.05));
+  flex-shrink: 0;
 }
 
 .pieSvg {
@@ -72,70 +93,453 @@
 }
 
 .totalNumber {
-  font-size: 32px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .totalLabel {
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+.statsList {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.statLabelContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.statLabel {
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
-.legend {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex: 1;
+.statValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-.legendItem {
+.statDivider {
+  width: 1px;
+  height: 28px;
+  background-color: var(--border);
+}
+
+/* ─── Row 2: Quick Actions ─────────────────────────────────────── */
+.quickActionsGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Dynamic layout classes for CSS Modules */
+.quickActionsGrid6,
+.quickActionsGrid5,
+.quickActionsGridFive,
+.quickActionsGrid4,
+.quickActionsGrid3 {
+  /* Marker classes mapped by CSS Modules */
+}
+
+/* 1. Six elements (3 by 3: 3 on top, 3 on bottom) */
+.quickActionsGrid[data-count='6'] > .quickCell,
+.quickActionsGrid[data-count='6'] > *,
+.quickActionsGrid6 > .quickCell,
+.quickActionsGrid6 > * {
+  grid-column: span 2;
+}
+
+/* 2. Five elements (3 on top, 2 on bottom) */
+.quickActionsGrid[data-count='5'] > .quickCell:nth-child(1),
+.quickActionsGrid[data-count='5'] > .quickCell:nth-child(2),
+.quickActionsGrid[data-count='5'] > .quickCell:nth-child(3),
+.quickActionsGrid[data-count='5'] > :nth-child(1),
+.quickActionsGrid[data-count='5'] > :nth-child(2),
+.quickActionsGrid[data-count='5'] > :nth-child(3),
+.quickActionsGrid5 > .quickCell:nth-child(1),
+.quickActionsGrid5 > .quickCell:nth-child(2),
+.quickActionsGrid5 > .quickCell:nth-child(3),
+.quickActionsGrid5 > :nth-child(1),
+.quickActionsGrid5 > :nth-child(2),
+.quickActionsGrid5 > :nth-child(3),
+.quickActionsGridFive > .quickCell:nth-child(1),
+.quickActionsGridFive > .quickCell:nth-child(2),
+.quickActionsGridFive > .quickCell:nth-child(3),
+.quickActionsGridFive > :nth-child(1),
+.quickActionsGridFive > :nth-child(2),
+.quickActionsGridFive > :nth-child(3) {
+  grid-column: span 2;
+}
+
+.quickActionsGrid[data-count='5'] > .quickCell:nth-child(4),
+.quickActionsGrid[data-count='5'] > .quickCell:nth-child(5),
+.quickActionsGrid[data-count='5'] > :nth-child(4),
+.quickActionsGrid[data-count='5'] > :nth-child(5),
+.quickActionsGrid5 > .quickCell:nth-child(4),
+.quickActionsGrid5 > .quickCell:nth-child(5),
+.quickActionsGrid5 > :nth-child(4),
+.quickActionsGrid5 > :nth-child(5),
+.quickActionsGridFive > .quickCell:nth-child(4),
+.quickActionsGridFive > .quickCell:nth-child(5),
+.quickActionsGridFive > :nth-child(4),
+.quickActionsGridFive > :nth-child(5) {
+  grid-column: span 3;
+}
+
+/* 3. Four elements (2 by 2: 2 on top, 2 on bottom) */
+.quickActionsGrid[data-count='4'] > .quickCell,
+.quickActionsGrid[data-count='4'] > *,
+.quickActionsGrid4 > .quickCell,
+.quickActionsGrid4 > * {
+  grid-column: span 3;
+}
+
+/* 4. Three elements (2 on top, 1 on bottom) */
+.quickActionsGrid[data-count='3'] > .quickCell:nth-child(1),
+.quickActionsGrid[data-count='3'] > .quickCell:nth-child(2),
+.quickActionsGrid[data-count='3'] > :nth-child(1),
+.quickActionsGrid[data-count='3'] > :nth-child(2),
+.quickActionsGrid3 > .quickCell:nth-child(1),
+.quickActionsGrid3 > .quickCell:nth-child(2),
+.quickActionsGrid3 > :nth-child(1),
+.quickActionsGrid3 > :nth-child(2) {
+  grid-column: span 3;
+}
+
+.quickActionsGrid[data-count='3'] > .quickCell:nth-child(3),
+.quickActionsGrid[data-count='3'] > :nth-child(3),
+.quickActionsGrid3 > .quickCell:nth-child(3),
+.quickActionsGrid3 > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.cardsRows .quickCell {
+  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  padding: 8px 12px;
+  gap: 12px;
+  grid-template-columns: 52px 1fr auto;
+  min-width: 0;
+  min-height: 0;
+  transition: background 0.18s ease;
+}
+
+.cardsRows .quickCell:hover {
+  background: var(--bg-elevated);
+}
+
+.actionTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  min-width: 0;
+  user-select: none;
+}
+
+.actionTile:hover {
+  background: var(--bg-elevated);
+  transform: translateY(-1px);
+}
+
+.actionTileTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
 }
 
-.legendLabelContainer {
-  display: flex;
+.tileIcon {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  min-width: 30px;
+  width: 30px;
+  height: 30px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  border-bottom-width: 2px;
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
-.legendDot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+.actionTile:hover .tileIcon {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+/* Specific icon colors */
+.tileWand .tileIcon {
+  background: rgba(252, 196, 25, 0.15);
+  border-color: rgba(252, 196, 25, 0.35);
+  color: #fcc419;
+}
+
+.tileSort .tileIcon {
+  background: rgba(81, 207, 102, 0.15);
+  border-color: rgba(81, 207, 102, 0.35);
+  color: #51cf66;
+}
+
+.tileYoutube .tileIcon {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
+.tileBomb .tileIcon {
+  background: rgba(255, 107, 107, 0.15);
+  border-color: rgba(255, 107, 107, 0.35);
+  color: #ff6b6b;
+}
+
+.tileNetwork .tileIcon {
+  background: rgba(51, 154, 240, 0.15);
+  border-color: rgba(51, 154, 240, 0.35);
+  color: #339af0;
+}
+
+.tileMerge .tileIcon {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.35);
+  color: #c084fc;
+}
+
+.tileGrouper .tileIcon {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.35);
+  color: #c084fc;
+}
+
+.tileCloser .tileIcon {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+}
+
+.tileSmusher .tileIcon {
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.35);
+  color: #a78bfa;
+}
+
+.tileSorter .tileIcon {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.tileMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tileTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tileSubtitle {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tileAccessory {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* ─── Row 3: Automated Workflows ───────────────────────────────── */
+.workflowsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.workflowTile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 14px;
+  min-height: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  min-width: 0;
+  user-select: none;
+}
+
+.workflowTile:hover {
+  background: var(--bg-elevated);
+  transform: translateY(-1px);
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
   flex-shrink: 0;
 }
 
-.legendLabel {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.legendValue {
-  font-size: 16px;
-  font-weight: 700;
+.statusPill:hover {
+  background: rgba(255, 255, 255, 0.12);
   color: var(--text-primary);
 }
 
+.activeStatusPill {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+}
+
+.activeStatusPill:hover {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
+.isActiveWorker .tileIcon {
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+}
+
+/* ─── Bottom Footer ────────────────────────────────────────────── */
+.footer {
+  display: flex;
+  justify-content: stretch;
+  align-items: stretch;
+  width: 100%;
+  flex-shrink: 0;
+}
+
 .undoHint {
-  margin-top: 32px;
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 14px;
-  opacity: 0.8;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.undoHint:hover {
+  color: var(--text-primary);
 }
 
 .kbd {
   padding: 2px 6px;
   border-radius: 4px;
   border: 1px solid var(--border);
-  background-color: var(--bg-elevated);
+  background-color: var(--bg-surface);
   font-family: monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.footerButtons {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.footerBtn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.footerBtn:last-child {
+  border-right: 0;
+}
+
+.footerBtn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }

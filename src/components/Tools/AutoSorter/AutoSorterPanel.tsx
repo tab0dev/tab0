@@ -119,7 +119,6 @@ function AutoSorterPanelInner({ onClose }: { onClose: () => void }) {
     const tabs = (state.tabs ?? []).filter(
       (t) =>
         !t.gone &&
-        !t.processed &&
         t.url &&
         !t.url.startsWith('chrome://') &&
         !t.url.startsWith('chrome-extension://'),

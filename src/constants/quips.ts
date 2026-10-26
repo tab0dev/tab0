@@ -151,3 +151,12 @@ export const WIZARD_QUIPS = {
 export const CLOSE_OLD_QUIPS = {
   close: ['stale tabs tossed! *munch*', 'old hay cleared out.', 'swept away the cobwebs.'],
 };
+
+// merge tabs into one window quips
+export const MERGE_QUIPS = {
+  merge: [
+    'all into one warren! *happy thump*',
+    'windows united. nice and cozy.',
+    'gathered up like fresh clover.',
+  ],
+};

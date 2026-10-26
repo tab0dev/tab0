@@ -3,6 +3,7 @@ import { useTriage, Mode } from '../store/TriageProvider';
 import { loadTriageData } from '../services/triageLoader';
 import { useMonitor } from './useMonitor';
 import { TAB_PROCESSING_MODES, TAB_PROCESSING_STORAGE_KEY } from '../constants/tabProcessingModes';
+import { isPendingUndoTab, isPendingCloseTab } from '../services/chromeUndoService';
 
 export function useChromeApis(): void {
   const { dispatch } = useTriage();
@@ -50,9 +51,21 @@ export function useChromeApis(): void {
     // Keep triage state in sync if the auto-closer worker (or any other
     // external force) closes a tab while this page is open.
     const handleTabRemoved = (tabId: number) => {
+      // If this tab was closed by one of our own actions (Close hotkey/button, bookmark),
+      // ignore Chrome's "tab removed" event. The action already moves the dashboard on to
+      // the next card, but it waits ~150ms first so the swipe animation can play. Chrome
+      // reports the removal almost instantly, so handling it here would move to the next
+      // card too early, and then the action would move on again, skipping an extra card.
+      if (isPendingCloseTab(tabId)) return;
       dispatch({ type: 'TAB_GONE', payload: tabId as import('../types').TabId });
     };
     const handleTabCreated = (tab: chrome.tabs.Tab) => {
+      if (isPendingUndoTab(tab)) {
+        return;
+      }
+      if (!tab.url || tab.url === 'chrome://newtab/' || tab.url === 'about:blank') {
+        return;
+      }
       dispatch({ type: 'TAB_CREATED', payload: tab });
     };
 
@@ -67,13 +80,28 @@ export function useChromeApis(): void {
       });
     };
 
+    const handleTabAttached = (
+      tabId: number,
+      attachInfo: { newWindowId: number; newPosition: number },
+    ) => {
+      dispatch({
+        type: 'TAB_ATTACHED',
+        payload: {
+          tabId: tabId as import('../types').TabId,
+          windowId: attachInfo.newWindowId as import('../types').WindowId,
+        },
+      });
+    };
+
     chrome.tabs?.onRemoved.addListener(handleTabRemoved);
     chrome.tabs?.onCreated.addListener(handleTabCreated);
     chrome.tabs?.onUpdated.addListener(handleTabUpdated);
+    chrome.tabs?.onAttached?.addListener(handleTabAttached);
     return () => {
       chrome.tabs?.onRemoved.removeListener(handleTabRemoved);
       chrome.tabs?.onCreated.removeListener(handleTabCreated);
       chrome.tabs?.onUpdated.removeListener(handleTabUpdated);
+      chrome.tabs?.onAttached?.removeListener(handleTabAttached);
     };
   }, [dispatch, postStatus]);
 }

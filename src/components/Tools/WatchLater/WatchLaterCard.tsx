@@ -65,13 +65,12 @@ function WatchLaterCardInner({ onClose }: { onClose: () => void }) {
   // ── Derived tab lists ─────────────────────────────────────────────────────
 
   const eligibleTabs = useMemo(
-    () =>
-      state.tabs.filter((t) => !t.processed && !t.gone && !t.isSuspended && isYouTubeWatchTab(t)),
+    () => state.tabs.filter((t) => !t.gone && !t.isSuspended && isYouTubeWatchTab(t)),
     [state.tabs],
   );
 
   const hasSuspendedYtTabs = useMemo(
-    () => state.tabs.some((t) => !t.processed && !t.gone && t.isSuspended && isYouTubeWatchTab(t)),
+    () => state.tabs.some((t) => !t.gone && t.isSuspended && isYouTubeWatchTab(t)),
     [state.tabs],
   );
 

@@ -1,4 +1,6 @@
 import { useTriage } from '../store/TriageProvider';
+import { useTabProcessing } from '../store/TabProcessingProvider';
+import { isTabFilterMatch } from '../utils/tabEligibility';
 import { TriageTab } from '../types';
 
 export interface ProgressStats {
@@ -8,10 +10,23 @@ export interface ProgressStats {
   progressRatio: number;
 }
 
-export function useProgress(filterFn: ((tab: TriageTab) => boolean) | null = null): ProgressStats {
+export function useProgress(
+  customFilterFn: ((tab: TriageTab) => boolean) | null = null,
+): ProgressStats {
   const { state } = useTriage();
+  const tabProcessing = useTabProcessing();
+  const filters = {
+    excludeSuspendedTabs: tabProcessing?.excludeSuspendedTabs ?? false,
+    excludeGroupedTabs: tabProcessing?.excludeGroupedTabs ?? false,
+  };
 
-  const visibleTabs = filterFn ? state?.tabs?.filter(filterFn) : state?.tabs;
+  const effectiveFilter = (t: TriageTab) => {
+    if (!isTabFilterMatch(t, filters)) return false;
+    if (customFilterFn && !customFilterFn(t)) return false;
+    return true;
+  };
+
+  const visibleTabs = state?.tabs?.filter(effectiveFilter);
 
   const totalTabs =
     visibleTabs?.reduce((acc: number, t: TriageTab) => {

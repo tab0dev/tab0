@@ -641,6 +641,16 @@
   --hover-bg: color-mix(in srgb, #e37400 15%, transparent);
 }
 
+.menuItemMerge {
+  --hover-color: #c084fc;
+  --hover-bg: color-mix(in srgb, #a855f7 15%, transparent);
+}
+
+[data-theme='light'] .menuItemMerge {
+  --hover-color: #9333ea;
+  --hover-bg: color-mix(in srgb, #9333ea 15%, transparent);
+}
+
 /* .menuItemSort {
   --hover-color: #81c995;
   --hover-bg: color-mix(in srgb, #81c995 15%, transparent);

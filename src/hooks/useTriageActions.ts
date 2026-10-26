@@ -4,13 +4,15 @@ import { useCardTransition } from './useCardTransition';
 import { useMonitor } from './useMonitor';
 import { useMusic } from '../store/music/MusicProvider';
 import { pickQuip, TRIAGE_QUIPS } from '../constants/quips';
-import { TriageTab, GroupId, UndoEntry, PickerType } from '../types';
+import { TriageTab, GroupId, PickerType } from '../types';
 
-/**
- * Module-level undo stack for Chrome API side effects. Hoisted outside the hook
- * so multiple hook instances share the same history (e.g. UI vs Hotkeys).
- */
-export const globalChromeUndoStack: UndoEntry[] = [];
+import {
+  globalChromeUndoStack,
+  registerPendingUndo,
+  registerPendingUndoTabId,
+  registerPendingCloseTabId,
+} from '../services/chromeUndoService';
+export { globalChromeUndoStack };
 
 export interface TriageActions {
   keep: (tab: TriageTab, skipAnimation?: boolean) => void;
@@ -88,6 +90,7 @@ export function useTriageActions(): TriageActions {
           pinned: t.pinned,
         })),
       };
+      allTabsToClose.forEach((t) => registerPendingCloseTabId(t.id));
       allTabsToClose.forEach(async (t) => {
         if (t.pinned) await chrome?.tabs?.update(t.id, { pinned: false }).catch(() => {});
         chrome?.tabs?.remove(t.id).catch(() => {});
@@ -123,6 +126,7 @@ export function useTriageActions(): TriageActions {
         })),
       };
 
+      allTabsToClose.forEach((t) => registerPendingCloseTabId(t.id));
       allTabsToClose.forEach(async (t) => {
         if (t.pinned) await chrome?.tabs?.update(t.id, { pinned: false }).catch(() => {});
         chrome?.tabs?.remove(t.id).catch(() => {});
@@ -160,6 +164,7 @@ export function useTriageActions(): TriageActions {
         })),
       };
 
+      allTabsToClose.forEach((t) => registerPendingCloseTabId(t.id));
       allTabsToClose.forEach(async (t) => {
         chrome?.bookmarks
           ?.create({ parentId: folderId, title: t.title, url: t.url })
@@ -208,6 +213,7 @@ export function useTriageActions(): TriageActions {
           undoData.bookmarkId = bm.id;
         })
         .catch(() => {});
+      allTabsToClose.forEach((t) => registerPendingCloseTabId(t.id));
       allTabsToClose.forEach(async (t) => {
         if (t.pinned) await chrome?.tabs?.update(t.id, { pinned: false }).catch(() => {});
         chrome?.tabs?.remove(t.id).catch(() => {});
@@ -334,10 +340,12 @@ export function useTriageActions(): TriageActions {
         case 'bookmark':
         case 'bookmarkBatch': {
           chromeData.tabs.forEach((t) => {
+            registerPendingUndo(t.url);
             chrome?.tabs
               ?.create({ url: t.url, active: false, windowId: t.windowId, pinned: t.pinned })
               .then((newTab) => {
                 if (newTab && newTab.id) {
+                  registerPendingUndoTabId(newTab.id);
                   dispatch({
                     type: 'UPDATE_TAB_ID',
                     payload: { oldId: t.id, newId: newTab.id as import('../types').TabId },

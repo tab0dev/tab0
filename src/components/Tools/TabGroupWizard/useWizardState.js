@@ -39,10 +39,9 @@ export function useWizardState({ onClose }) {
     const [domainPrefs, setDomainPrefs] = useState(() => loadDomainPreferences());
     const [hoveredRootDomain, setHoveredRootDomain] = useState(null);
 
-    // filtered to only unprocessed, ungrouped, unpinned tabs — frozen at mount
+    // filtered to only open, ungrouped, unpinned tabs — frozen at mount
     const activeTabs = useMemo(() => {
         return state.tabs.filter(t =>
-            !t.processed &&
             !t.gone &&
             !t.pinned &&
             (t.groupId === -1 || t.groupId == null)

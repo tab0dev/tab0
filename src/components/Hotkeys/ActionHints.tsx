@@ -20,11 +20,11 @@ export interface ActionHintsProps {
 }
 
 export default function ActionHints({ actions, embedded = false }: ActionHintsProps) {
-  const { state } = useTriage();
+  const { state, activeTab } = useTriage();
 
   const handleClick = (actionId: string) => {
     if (state.mode !== Mode.TRIAGING && actionId !== 'undo') return;
-    const currentTab = state.tabs[state.currentIndex];
+    const currentTab = activeTab;
 
     switch (actionId) {
       case 'keep':

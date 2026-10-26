@@ -150,7 +150,6 @@ function AutoTabCloserWorkerPanelInner({ onClose }: { onClose: () => void }) {
     const now = Date.now();
     return state.tabs.filter(
       (t) =>
-        !t.processed &&
         !t.gone &&
         !t.pinned &&
         typeof t.lastAccessed === 'number' &&

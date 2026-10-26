@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
-import { ArrowCounterClockwise, KeyReturn, Terminal } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ClockCounterClockwiseIcon, KeyReturn } from '@phosphor-icons/react';
 import ActionHints from '../Hotkeys/ActionHints';
 import Tooltip from '../Shared/Tooltip';
 import RetroMonitor from './Monitor/RetroMonitor';
@@ -119,12 +119,12 @@ export default function BottomStatusBar({ actions }: BottomStatusBarProps) {
             className={styles.iconButton}
             onClick={handleToggleMode}
             aria-label={isMonitor ? 'Switch to hotkeys bar' : 'Switch to monitor bar'}
-            title={isMonitor ? 'Show Hotkeys' : 'Show Monitor'}
+            title={isMonitor ? 'Show Hotkeys' : 'Show History'}
           >
             {isMonitor ? (
               <KeyReturn size={16} weight="regular" aria-hidden="true" />
             ) : (
-              <Terminal size={16} weight="regular" aria-hidden="true" />
+              <ClockCounterClockwiseIcon size={19} weight="regular" aria-hidden="true" />
             )}
           </button>
         </div>

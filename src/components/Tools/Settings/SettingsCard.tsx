@@ -160,6 +160,35 @@ function buildSettingsSections(ctx: SettingsContextData): SettingsSection[] {
       ],
     },
     {
+      id: 'popups',
+      title: 'Popups',
+      settings: [
+        {
+          id: 'show_tutorial_startup',
+          title: 'Show Tutorial on Startup',
+          icon: Info,
+          description: 'Always show the controls modal when the app opens',
+          type: 'toggle',
+          getValue: () => !ctx.isTutorialDisabled,
+          onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+            ctx.setTutorialDisabled(!e.target.checked),
+        },
+        {
+          id: 'suppress_debugger_warning',
+          title: 'Hide Debugger Warning',
+          icon: Warning,
+          description: 'Never show the warning dialog about the Chrome Debugger API',
+          type: 'toggle',
+          getValue: () => ctx.suppressDebugger,
+          onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+            const val = e.target.checked;
+            ctx.setSuppressDebugger(val);
+            localStorage.setItem('suppressDebuggerWarning', val.toString());
+          },
+        },
+      ],
+    },
+    {
       id: 'extra',
       title: 'Extra',
       settings: [
@@ -208,35 +237,6 @@ function buildSettingsSections(ctx: SettingsContextData): SettingsSection[] {
           },
           // only visible when suspended tabs are being included
           condition: () => !ctx.excludeSuspendedTabs,
-        },
-      ],
-    },
-    {
-      id: 'popups',
-      title: 'Popups',
-      settings: [
-        {
-          id: 'show_tutorial_startup',
-          title: 'Show Tutorial on Startup',
-          icon: Info,
-          description: 'Always show the controls modal when the app opens',
-          type: 'toggle',
-          getValue: () => !ctx.isTutorialDisabled,
-          onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-            ctx.setTutorialDisabled(!e.target.checked),
-        },
-        {
-          id: 'suppress_debugger_warning',
-          title: 'Hide Debugger Warning',
-          icon: Warning,
-          description: 'Never show the warning dialog about the Chrome Debugger API',
-          type: 'toggle',
-          getValue: () => ctx.suppressDebugger,
-          onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-            const val = e.target.checked;
-            ctx.setSuppressDebugger(val);
-            localStorage.setItem('suppressDebuggerWarning', val.toString());
-          },
         },
       ],
     },

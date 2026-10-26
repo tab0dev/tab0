@@ -8,7 +8,7 @@ import { useKeyboard } from './hooks/useKeyboard';
 import { HotkeysProvider } from './store/HotkeysProvider';
 import { MonitorProvider } from './store/MonitorProvider';
 import { useProgress } from './hooks/useProgress';
-import { TabProcessingProvider, useTabProcessing } from './store/TabProcessingProvider';
+import { TabProcessingProvider } from './store/TabProcessingProvider';
 import { ThemeProvider } from './store/ThemeProvider';
 import { CRTEffectProvider } from './store/CRTEffectProvider';
 import { MusicProvider } from './store/music/MusicProvider';
@@ -44,13 +44,7 @@ function GlobalConfetti() {
 }
 
 function AppWrapper({ children }) {
-  const { excludeSuspendedTabs, excludeGroupedTabs } = useTabProcessing();
-  const tabFilterFn = (tab) => {
-    if (excludeSuspendedTabs && tab.isSuspended) return false;
-    if (excludeGroupedTabs && tab.groupId !== -1) return false;
-    return true;
-  };
-  const { progressPercent } = useProgress(tabFilterFn);
+  const { progressPercent } = useProgress();
 
   return (
     <div

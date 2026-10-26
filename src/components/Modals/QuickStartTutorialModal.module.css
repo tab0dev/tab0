@@ -356,6 +356,26 @@
   transition: color 0.2s ease;
 }
 
+.tileYoutube .tileIcon {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.tileYoutube:hover:not(.isAutoHovered) .tileIcon {
+  color: #f87171;
+}
+
+.tileMerge .tileIcon {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+.tileMerge:hover:not(.isAutoHovered) .tileIcon {
+  color: #c084fc;
+}
+.tileMerge.isAutoHovered .actionTitle {
+  color: #c084fc;
+  transition: color 0.2s ease;
+}
+
 .lightningAction,
 .infoAction {
   display: flex;

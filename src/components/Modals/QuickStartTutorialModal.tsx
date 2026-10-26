@@ -35,9 +35,11 @@ interface QuickActionRowProps {
   autoAction?: string;
   handleAction: (view: string) => void;
   infoTooltip?: React.ReactNode;
+  className?: string;
+  trailing?: React.ReactNode;
 }
 
-function QuickActionRow({
+export function QuickActionRow({
   icon: Icon,
   colorClass,
   title,
@@ -47,12 +49,14 @@ function QuickActionRow({
   autoAction,
   handleAction,
   infoTooltip,
+  className,
+  trailing,
 }: QuickActionRowProps) {
   const [isAutoHovered, setIsAutoHovered] = useState<boolean>(false);
 
   return (
     <div
-      className={`${styles.actionRow} ${styles.quickActionRow} ${styles[colorClass]} ${isAutoHovered ? styles.isAutoHovered : ''}`}
+      className={`${styles.actionRow} ${styles.quickActionRow} ${styles[colorClass]} ${isAutoHovered ? styles.isAutoHovered : ''} ${className ?? ''}`}
       onClick={() => handleAction(baseAction)}
     >
       <div className={styles.actionVisual}>
@@ -82,6 +86,7 @@ function QuickActionRow({
           <InfoIconWithTooltip placement="left">{infoTooltip}</InfoIconWithTooltip>
         </div>
       )}
+      {trailing}
     </div>
   );
 }
@@ -172,7 +177,7 @@ function TutorialContent({
 
   const { state } = useTriage();
   const { oldTabsCount, ungroupedTabsCount, sortableTabsCount } = React.useMemo(() => {
-    const tabs = state.tabs?.filter((t) => !t.processed && !t.gone) || [];
+    const tabs = state.tabs?.filter((t) => !t.gone) || [];
     const unpinnedTabs = tabs.filter((t) => !t.pinned);
 
     const now = Date.now();
